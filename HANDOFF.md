@@ -430,7 +430,7 @@ and Resend in one click each.
 
 One line per request or promise, from every build@ thread with Pierre (Nov 13
 to Nov 23) and the build. Missing blocks the "you're ready" email. Last re-run
-Dec 2 (night): no new email, call or promise; Pierre silent since Nov 25.
+Dec 3 (night): no new email, call or promise; Pierre silent since Nov 25.
 The merges stay ready (rehearsed Nov 29).
 
 | # | Request or promise | Status |
@@ -482,7 +482,7 @@ The merges stay ready (rehearsed Nov 29).
 | 45 | Nothing from another client in Pierre's repos (Nov 27) | Built and verified, on GitHub since Nov 27 (studio `main` 90787c1, `new-scope` d4492d2, website `site-polish` a69dbfe): other studios' names, a sister site's folder, template addresses (real streets elsewhere) and place names replaced with clearly fictional ones; NDA fixtures read "Hideaway Example Lane" |
 | 46 | The template's updated role test (Nov 27) | Built and verified on studio `new-scope`: 836 HTTP checks on a fresh demo server (Pierre's Leads page and plat map route added; the template's photographer roster actions left out, his studio has none). `main` keeps the 528-check version until `new-scope` merges |
 | 47 | The template's hashed name check (Nov 27) | **Missing:** one of Pierre's contract photographers shares a first name with a former template client, and the hashed check has no exception. Hammad chooses: a local exception in Pierre's copy, or naming staff by role in this file and the runbook. Pierre's current check (31/31) stays until then |
-| 48 | Nudge to Pierre (text in "Nudge for Pierre", Nov 27) | **Missing:** Hammad sends it or not; nothing from Pierre since his Nov 25 04:52 email (checked Dec 2, seven days) |
+| 48 | Nudge to Pierre (text in "Nudge for Pierre", Nov 27) | **Missing:** Hammad sends it or not; nothing from Pierre since his Nov 25 04:52 email (checked Dec 3, eight days) |
 
 ## Open items
 
