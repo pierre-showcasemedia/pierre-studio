@@ -430,7 +430,7 @@ and Resend in one click each.
 
 One line per request or promise, from every build@ thread with Pierre (Nov 13
 to Nov 23) and the build. Missing blocks the "you're ready" email. Last re-run
-Dec 8: the merges went to main and Pierre was nudged; waiting for his reply.
+Dec 8 (night): the merges went to main and Pierre was nudged; no reply yet.
 
 | # | Request or promise | Status |
 |---|---|---|
