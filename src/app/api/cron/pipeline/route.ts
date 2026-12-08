@@ -14,9 +14,11 @@ import { runPipelineTick, retryShootRow } from "@/lib/pipeline";
 import { drainJobs, heartbeat, WEATHER_KINDS } from "@/lib/jobs";
 import { BUNDLE_KINDS } from "@/lib/bundle-jobs";
 import { MIRROR_KINDS, scheduleFinalSweep, scheduleVideoLinks } from "@/lib/dropbox-mirror";
+import { DRIVE_KINDS, scheduleDriveFinalSweep } from "@/lib/drive-mirror";
 import { scheduleRawSweep } from "@/lib/r2-raw-cleanup";
 import { currentEnv, enqueueJobs } from "@/lib/jobs-core";
 import { scheduleShootBriefs } from "@/lib/shoot-brief";
+import { scheduleReminders } from "@/lib/booking-time-email";
 import { scheduleWeatherRefresh, syncFromCalendar } from "@/lib/google-calendar";
 import { hasEmailIntake, pollHello, recordPoll } from "@/lib/email-intake";
 import { hasDb } from "@/db";
@@ -65,7 +67,7 @@ export async function GET(request: Request) {
   const seconds = Math.min(280, Math.max(10, Number(process.env.PIPELINE_STEP_SECONDS || 200) || 200));
   const started = Date.now();
   const mirrorPass: Promise<Awaited<ReturnType<typeof drainJobs>> | { error: string }> | null = hasDb()
-    ? drainJobs({ kinds: [...WEATHER_KINDS, ...MIRROR_KINDS], budgetMs: DROPBOX_PASS_MS, limit: 600 }).catch((e) => {
+    ? drainJobs({ kinds: [...WEATHER_KINDS, ...MIRROR_KINDS, ...DRIVE_KINDS], budgetMs: DROPBOX_PASS_MS, limit: 600 }).catch((e) => {
         console.error("[cron/dropbox]", e);
         return { error: e instanceof Error ? e.message : String(e) };
       })
@@ -123,6 +125,12 @@ export async function GET(request: Request) {
       } catch (e) {
         console.error("[cron/dropbox-finals]", e);
       }
+      // Delivered finals into Google Drive's FINAL DELIVERY folders, every 10 minutes (src/lib/drive-mirror.ts).
+      try {
+        await scheduleDriveFinalSweep();
+      } catch (e) {
+        console.error("[cron/drive-finals]", e);
+      }
       // Share links for Video folders that still have none, every 30 minutes (src/lib/dropbox-mirror.ts).
       try {
         await scheduleVideoLinks();
@@ -140,6 +148,12 @@ export async function GET(request: Request) {
         await scheduleShootBriefs();
       } catch (e) {
         console.error("[cron/shoot-brief]", e);
+      }
+      // The client's reminder before the shoot, off unless business.reminderEmail (src/lib/booking-time-email.ts).
+      try {
+        await scheduleReminders();
+      } catch (e) {
+        console.error("[cron/reminder]", e);
       }
       // The forecast on each upcoming booking's calendar event, every 3 hours (src/lib/weather.ts).
       try {

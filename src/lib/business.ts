@@ -14,6 +14,7 @@ export const TEMPLATE = false;
 
 export type PaymentMethod = "stripe" | "manual";
 export type EditingPath = "autohdr" | "manual";
+export type FileStore = "dropbox" | "google_drive";
 
 export const business = {
   // ---- Who ---------------------------------------------------------------------
@@ -78,6 +79,42 @@ export const business = {
   // Pierre: Fotello today (AutoHDR soon), then he finishes the edit himself.
   // Switch to "autohdr" once his AutoHDR API app is connected.
   editing: "manual" as EditingPath,
+  // Where the team keeps its files. "dropbox": the Dropbox card on Settings,
+  // Save to Dropbox for clients, Import from Dropbox for the team.
+  // "google_drive": the same three through Google Drive (src/lib/google-drive.ts)
+  // and no Dropbox anywhere. Both need the buyer's own keys before they work.
+  // Pierre keeps his files in Dropbox (Nov 24 2026).
+  fileStore: "dropbox" as FileStore,
+  // Client-specific pricing (studio template, Nov 18 2026): a "% off every new
+  // booking" and a pricing note on the admin client page, applied at intake as
+  // its own negative invoice line. Off: no fields, every client pays the price
+  // table. Pierre's agent rate sheets stay in src/lib/agent-rates.ts either way.
+  clientDiscount: false,
+  // Book again (studio template): a button on the portal home opening the
+  // website's /book with ?again=<signed token> and the item ids of the client's
+  // latest booking (src/lib/book-again-token.ts). The link carries the token,
+  // the address and item ids only, nothing personal; the website's server trades the token at /api/studio/book-again
+  // (intake secret) for the name, email, phone, company and client type. Off:
+  // no button and the route is a 404. The website side is built (branch new-scope).
+  bookAgain: false,
+  // ---- The property page (studio template, off) --------------------------------
+  // A public page per listing (/property/<share token>): the share gallery laid
+  // out as a listing page with the agent's card, beds and baths, the listing's
+  // links and a view count by source (utm_source or src tag, else the
+  // referrer) on the portal's "Property page" chip. A view counts once per
+  // visitor per day. Never for NDA listings, never a download. Off: the route
+  // is a 404 and the chip is hidden.
+  propertyPage: false,
+  // The client's headshot and brokerage logo: an Account tab in the portal
+  // (images only, 4 MB, sniffed and re-encoded server side, stored in R2 under
+  // clients/<id>/profile/), shown on the property page's agent card. Off: no
+  // Account tab, the upload route is a 404 and the card shows no images.
+  profileImages: false,
+  // Upsell prompts: between fromDays and toDays on the market the admin
+  // dashboard lists the listing and the portal suggests the add-ons in itemIds
+  // it has not had yet (ids from the price table). Client logins only, never
+  // partners. Nothing is ever sent. Off until Pierre says yes and picks the add-ons.
+  upsell: { enabled: false, fromDays: 45, toDays: 60, itemIds: [] as readonly string[] },
   // Pay at close through Titus (TITUS_* env vars). Off unless the buyer has a
   // Titus account and turns it on here.
   payAtClose: false,
@@ -89,6 +126,11 @@ export const business = {
   // email (the client's own confirmation) and the magic sign-in link are the
   // only emails that go without a person pressing send.
   autoTexts: false,
+  // The client's reminder email before the shoot (studio template), with the home
+  // prep checklist when PRESHOOT_CHECKLIST_URL is set. Off until Pierre says yes.
+  // Never goes to anyone on neverMessage. Names the real day (today, tomorrow, Friday).
+  reminderEmail: false,
+  reminderLeadHours: 24,
   // People who never get an automated message of any kind (lowercase emails).
   neverMessage: [] as readonly string[],
 

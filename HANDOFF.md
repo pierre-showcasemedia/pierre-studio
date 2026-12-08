@@ -213,6 +213,13 @@ curl "https://<studio project>.vercel.app/api/studio/health" -H "x-migrate-token
    ]
    ```
 
+   **Plat map upload (branch `new-scope`, Nov 24 2026):** the booking form
+   sends a plat map straight from the visitor's browser to this bucket, so
+   once that ships, add the website's addresses to `AllowedOrigins` too:
+   `https://www.showcasemedia.pro`, `https://showcasemedia.pro` and the
+   website's `.vercel.app` address while it is in preview. Until then the
+   upload says it couldn't finish and the plat map link box still works.
+
 3. R2, Manage API tokens, **Create API token**: Object Read and Write, this
    bucket only. Pierre pastes `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
    `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` into the studio project.
@@ -284,6 +291,78 @@ finishes the edit): he drops the finished photos on the listing page
 (Listings, the listing, **Upload photos**). They land as Internal only; he
 checks them, makes them Client visible or presses Publish, then sends the
 delivery email. AutoHDR can be connected later (see the facts above).
+
+## 12a. Leads and client files from the website (branch `new-scope`, Nov 24 2026)
+
+Built on the `new-scope` branch at Hammad's go-ahead (Nov 24), not on `main`.
+
+- **Leads.** The website's new `/pricing` page opens the price list after a
+  name and email. The website posts each one to `POST /api/studio/leads`
+  (the same `x-intake-secret` as bookings) and to Formspree. They show under
+  **Admin, People, Leads** with where the visit came from, and read Booked
+  once that email has a booking. Nothing is emailed or texted to a lead.
+  Needs the migrate route run once (it adds the `leads` table).
+- **Plat map files.** The booking form can attach a plat or lot map (PDF or
+  photo, up to 25 MB). The website asks `POST /api/studio/intake-upload`
+  for a 10-minute upload address under `intake/<submission id>/`, the
+  browser uploads it to R2, and the booking stores the key in its payload.
+  The booking page shows "Plat or lot map file", which an admin opens
+  through `/api/studio/intake-file` (only that booking's own files). Needs
+  the R2 CORS addition in section 6.
+- **Visit sources.** Leads and bookings carry where the visit started (UTM
+  tags, the referring site, the first page). The booking page shows it as
+  "Came from".
+- Checks: `scripts/check-leads-intake.ts`.
+
+### Google Drive file store (branch `new-scope`, merged Nov 24 2026, off)
+
+Ported from the studio template (template commit 3940ca2), all
+eight parts. It is **off** for Showcase Media: `business.fileStore` is
+`"dropbox"`, so Settings shows the Dropbox card, clients see Add to Dropbox,
+uploads copy to Dropbox, and no Drive job is ever made. Switching to
+`"google_drive"` gives the same three through Google Drive (a Settings card,
+Save to Google Drive in the gallery, Import from Google Drive on the upload
+page) and turns Dropbox off. That needs Pierre's own Google Cloud OAuth client
+and Picker key (names in `.env.example`) and the migrate route run once (it
+adds the `drive_*` columns, which stay empty while on Dropbox). Two wording
+gaps from the template were fixed in the merge (the Video board lede). Checks:
+`scripts/check-drive-mirror.ts`, plus the Drive lines in `check-qa-role.ts`
+and `check-video-editing.ts`. The Nov 24 fix also makes Save to Google Drive
+and Import from Google Drive 404 unless the business is on Drive, checks the
+listing before an import makes a shoot, and words the upload page and Video
+board for whichever store is on (`src/lib/file-store-copy.ts`,
+`scripts/check-file-store-gate.ts`).
+
+### Switches from the template (branch `new-scope`, Nov 24 2026, all off)
+
+Each sits in `src/lib/business.ts` and ships **off**. Nothing here emails or
+texts anyone until Pierre turns it on. `scripts/check-switches.ts` checks every
+one is off.
+
+- **`clientDiscount`.** Per-client discount set on the client's page, applied
+  at intake and kept when an admin edits a booking. Separate from the agent
+  rates in `src/lib/agent-rates.ts`. Check: `check-client-pricing.ts`.
+- **Travel.** The intake now carries the miles and the travel line; the
+  website's `TRAVEL` bands stay empty, so the flat per-mile rule is unchanged.
+- **`reminderEmail` / `reminderLeadHours`.** A reminder with the home prep
+  checklist the day before the shoot (24 hours by default). Check:
+  `check-booking-edit.ts`, `check-reminder-and-views.ts`.
+- **`bookAgain`.** A Book again button on the portal home (never for partner
+  logins) that opens the website's booking form filled in. The website reads it
+  through `/api/book-again`. Check: `check-book-again.ts`.
+- **`propertyPage`.** A public page per listing at `/property/<share token>`
+  (never for NDA listings) with daily view counts and where visits came from,
+  shown on the admin listing page. Needs the migrate route (adds
+  `page_views`, `view_sources`, `last_viewed_at` and `property_view_days`).
+  Check: `check-reminder-and-views.ts`.
+- **`profileImages`.** An Account tab in the portal for the agent's headshot
+  and brokerage logo, used on the property page. Needs the migrate route (adds
+  `headshot_key`, `logo_key`). Checks: `check-profile-images.ts`,
+  `check-profile-origin.ts`.
+- **`upsell`.** Between 45 and 60 days on the market, the dashboard lists the
+  listing and the agent's portal shows "See the options" with add-ons from
+  `upsell.itemIds` (empty until Pierre picks them). Never for partner logins or
+  NDA listings. Checks: `check-upsell.ts`, `check-upsell-partner.ts`.
 
 ## 12b. Pic-Time galleries (Nov 22 2026)
 

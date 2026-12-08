@@ -566,6 +566,61 @@ const DDL = [
   // The website's selection with quantities and the client type (studio-universal).
   `ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "items" jsonb`,
   `ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "client_type" text`,
+  // Nov 24 2026: people who opened the website's price list with their name
+  // and email (src/lib/leads.ts). id = the form's submission id, so a retry
+  // is the same lead.
+  // Nov 18 2026 (merged Nov 24): the Google Drive mirror (src/lib/drive-mirror.ts),
+  // beside the Dropbox columns: the listing's folder id, each raw file's copy,
+  // the shoot's "all in" stamp, and each delivered file's copy in FINAL DELIVERY.
+  // Unused while business.fileStore is "dropbox".
+  `ALTER TABLE "listings" ADD COLUMN IF NOT EXISTS "drive_folder_id" text`,
+  `ALTER TABLE "shoot_files" ADD COLUMN IF NOT EXISTS "drive_file_id" text`,
+  `ALTER TABLE "shoot_files" ADD COLUMN IF NOT EXISTS "drive_synced_at" timestamp`,
+  `ALTER TABLE "shoots" ADD COLUMN IF NOT EXISTS "drive_synced_at" timestamp`,
+  `ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "drive_final_id" text`,
+  `ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "drive_final_key" text`,
+  `ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "drive_final_bytes" bigint`,
+  `ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "drive_final_at" timestamp`,
+  // Nov 18 2026 (merged Nov 24): client-specific pricing (src/lib/client-pricing.ts), off unless business.clientDiscount.
+  `ALTER TABLE "clients" ADD COLUMN IF NOT EXISTS "discount_percent" integer DEFAULT 0 NOT NULL`,
+  `ALTER TABLE "clients" ADD COLUMN IF NOT EXISTS "pricing_note" text`,
+  // Nov 18 2026 (merged Nov 24): the travel bands' distance on the booking, and
+  // optional form fields (beds, baths, seller email, start-time notice, text opt-in), stored only.
+  `ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "travel_miles" integer`,
+  `ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "beds" real`,
+  `ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "baths" real`,
+  `ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "seller_email" text`,
+  `ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "time_shift_ok" boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE "bookings" ADD COLUMN IF NOT EXISTS "texts_opt_in" boolean NOT NULL DEFAULT false`,
+  // Studio template #16 (merged Nov 24): the agent's headshot and brokerage logo (src/lib/profile-images.ts), off unless business.profileImages.
+  `ALTER TABLE "clients" ADD COLUMN IF NOT EXISTS "headshot_key" text`,
+  `ALTER TABLE "clients" ADD COLUMN IF NOT EXISTS "logo_key" text`,
+  // Studio template (merged Nov 24): property page views (src/lib/property-page.ts), off unless business.propertyPage.
+  `ALTER TABLE "listings" ADD COLUMN IF NOT EXISTS "page_views" integer DEFAULT 0 NOT NULL`,
+  `ALTER TABLE "listings" ADD COLUMN IF NOT EXISTS "last_viewed_at" timestamp`,
+  `ALTER TABLE "listings" ADD COLUMN IF NOT EXISTS "view_sources" jsonb NOT NULL DEFAULT '{}'::jsonb`,
+  // Property page views count once per visitor per day. key = "<listing id>:<day>:<keyed hash>";
+  // no address or user agent is stored; rows older than yesterday are pruned.
+  `CREATE TABLE IF NOT EXISTS "property_view_days" (
+    "key" text PRIMARY KEY NOT NULL,
+    "day" date NOT NULL,
+    "created_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS "property_view_days_day_idx" ON "property_view_days"("day")`,
+  `CREATE TABLE IF NOT EXISTS "leads" (
+    "id" uuid PRIMARY KEY,
+    "kind" text DEFAULT 'pricing' NOT NULL,
+    "name" text NOT NULL,
+    "email" text NOT NULL,
+    "phone" text,
+    "client_type" text,
+    "brokerage" text,
+    "visit" jsonb,
+    "env" text,
+    "created_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS "leads_email_idx" ON "leads" ("email")`,
+  `CREATE INDEX IF NOT EXISTS "leads_created_idx" ON "leads" ("created_at")`,
 ];
 
 export async function POST(request: Request) {

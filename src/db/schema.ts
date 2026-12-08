@@ -6,7 +6,7 @@
 //
 // v1.1 adds the team side: shoots (one upload run through editing), their
 // files, a QC state on media, revision request status, and an activity log.
-import { pgTable, text, timestamp, boolean, integer, bigint, uuid, jsonb, date, index, uniqueIndex, check, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, integer, bigint, real, uuid, jsonb, date, index, uniqueIndex, check, primaryKey } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import type { PhotoQcColumn } from "../lib/photo-qc";
 import type { BundleProgress } from "../lib/bundles";
@@ -27,6 +27,17 @@ export const clients = pgTable("clients", {
   // what they asked to change before), kept by the team on the Video card so
   // the next edit starts where the last revision ended. Team only.
   videoNotes: text("video_notes"),
+  // Nov 18 2026: client-specific pricing (src/lib/client-pricing.ts). A percentage
+  // off every new booking's priced lines (0 = none), shown as its own invoice
+  // line, and a note on the special plan for the team. Set on the client page.
+  // Used only with business.clientDiscount on.
+  discountPercent: integer("discount_percent").default(0).notNull(),
+  pricingNote: text("pricing_note"),
+  // Studio template #16 (Nov 23 2026): the agent's headshot and brokerage logo,
+  // R2 keys under clients/<id>/profile/ (src/lib/profile-images.ts), on their
+  // property pages. Used only with business.profileImages on.
+  headshotKey: text("headshot_key"),
+  logoKey: text("logo_key"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -101,6 +112,13 @@ export const listings = pgTable("listings", {
   // Oct 26 2026: a view link to the listing's Dropbox Video folder (made by
   // the dropbox.folder job when the app may share), for the Video card.
   dropboxVideoLink: text("dropbox_video_link"),
+  // Nov 18 2026: the same folder in Google Drive (src/lib/drive-mirror.ts):
+  // the id of Listings/<address>, made on the first copy and kept for good.
+  driveFolderId: text("drive_folder_id"),
+  // Nov 18 2026: the public property page (/property/<shareToken>) and its views.
+  pageViews: integer("page_views").default(0).notNull(),
+  viewSources: jsonb("view_sources").$type<Record<string, number>>().default({}).notNull(), // { facebook: 12, zillow: 3, ... }
+  lastViewedAt: timestamp("last_viewed_at"),
   // Nov 22 2026: the listing's Pic-Time gallery (src/lib/pictime.ts). Set,
   // the portal and the delivery email send the client there.
   picTimeUrl: text("pictime_url"),
@@ -182,6 +200,12 @@ export const media = pgTable("media", {
   dropboxFinalKey: text("dropbox_final_key"),
   dropboxFinalBytes: bigint("dropbox_final_bytes", { mode: "number" }),
   dropboxFinalAt: timestamp("dropbox_final_at"),
+  // Nov 18 2026: the copy in Google Drive under <listing>/FINAL DELIVERY
+  // (src/lib/drive-mirror.ts), the same way: the file id, and which version.
+  driveFinalId: text("drive_final_id"),
+  driveFinalKey: text("drive_final_key"),
+  driveFinalBytes: bigint("drive_final_bytes", { mode: "number" }),
+  driveFinalAt: timestamp("drive_final_at"),
 });
 
 // Nov 2 2026: a Photo QC tick on one automatic QC flag of a frame ("this fix
@@ -458,7 +482,7 @@ export type ShootOptions = {
   twilight: { enabled: boolean; count: number; look: string };
   nda: boolean;
   notes?: string;
-  source?: "device" | "dropbox" | "mixed";
+  source?: "device" | "dropbox" | "google_drive" | "mixed";
   // Oct 21 2026: how many of the shoot's files are photos (raw or display)
   // and how many are raw video, written at submit so lists can estimate
   // credits from the photos alone without loading every file row.
@@ -497,6 +521,8 @@ export const shoots = pgTable("shoots", {
   // Oct 21 2026: when the last of this shoot's files landed in Dropbox (the
   // one hub line is posted by whichever mirror job sets it first).
   dropboxSyncedAt: timestamp("dropbox_synced_at"),
+  // Nov 18 2026: the same for Google Drive (src/lib/drive-mirror.ts).
+  driveSyncedAt: timestamp("drive_synced_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -524,6 +550,10 @@ export const shootFiles = pgTable("shoot_files", {
   // Dropbox content hash both sides matched on.
   r2DeletedAt: timestamp("r2_deleted_at"),
   dropboxHash: text("dropbox_hash"),
+  // Nov 18 2026: the Google Drive mirror (src/lib/drive-mirror.ts): the file
+  // id the copy landed as and when; null until the drive.mirror job finishes.
+  driveFileId: text("drive_file_id"),
+  driveSyncedAt: timestamp("drive_synced_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -595,6 +625,7 @@ export const bookings = pgTable("bookings", {
   calendarVersion: integer("calendar_version").default(1).notNull(),
   source: text("source").default("website").notNull(),
   market: text("market"), // the service area the client picked on the website
+  travelMiles: integer("travel_miles"), // Nov 18 2026: driving miles from the base, for the travel bands (pricing TRAVEL; empty = unused)
   status: text("status", { enum: BOOKING_STATUSES }).default("requested").notNull(),
   paymentMethod: text("payment_method", { enum: BOOKING_PAYMENT_METHODS }),
   // Which other way (check | ach | cash) when payment_method is "other"; null otherwise.
@@ -604,6 +635,12 @@ export const bookings = pgTable("bookings", {
   startsAt: timestamp("starts_at"),
   endsAt: timestamp("ends_at"),
   launchDate: date("launch_date", { mode: "string" }),
+  // Optional form fields (studio template, Nov 22 2026), stored only.
+  beds: real("beds"),
+  baths: real("baths"),
+  sellerEmail: text("seller_email"),
+  timeShiftOk: boolean("time_shift_ok").notNull().default(false),
+  textsOptIn: boolean("texts_opt_in").notNull().default(false),
   sqft: integer("sqft"),
   tier: integer("tier"),
   serviceIds: jsonb("service_ids").$type<string[]>(),
@@ -740,6 +777,15 @@ export const JOB_KINDS = [
   // Nov 1 2026: a shoot's raw video is all in Dropbox: one line in
   // #video-editing tagging the video editor (src/lib/slack.ts), once per shoot.
   "slack.video_editing",
+  // Nov 18 2026: the Google Drive mirror (src/lib/drive-mirror.ts), the Dropbox
+  // jobs' twins for a business on Google Drive: one raw file into
+  // Listings/<address>/Photo or /Video, and delivered finals into FINAL DELIVERY.
+  "drive.mirror",
+  "drive.final_sweep",
+  "drive.final",
+  // Nov 18 2026: the client's reminder before the shoot, with the home
+  // prep checklist (src/lib/booking-time-email.ts). Off unless business.reminderEmail.
+  "email.reminder",
 ] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 export const JOB_STATUSES = ["queued", "running", "done", "dead"] as const;
@@ -795,6 +841,10 @@ export type JobPayload = {
   // rows (the list of files, which zip, which part); the result once it is
   // done. A row without it has not begun (src/lib/bundles.ts, Nov 10 2026).
   bundle?: BundleProgress;
+  // drive.mirror / drive.final: the Google Drive resumable upload a long copy
+  // leaves behind (its session address, the next byte, the name and folder it
+  // is writing to); the next tick resumes it (src/lib/drive-mirror.ts).
+  driveSession?: { uri: string; offset: number; name: string; folderId: string; startedAt: string };
 };
 
 // Side effects run from here, never inline: enqueued in the same transaction
@@ -860,6 +910,27 @@ export const inboundMessages = pgTable("inbound_messages", {
 }, (t) => [
   uniqueIndex("inbound_messages_source_external_uq").on(t.source, t.externalId),
   index("inbound_messages_status_idx").on(t.status),
+]);
+
+// Website visitors who opened the price list with a name and email (Nov 24
+// 2026, src/lib/leads.ts). id = the form's submission id. visit: where they
+// came from (UTM tags, the referring site, the first page). Never contacted
+// automatically: Pierre follows up himself.
+export type LeadVisit = Partial<Record<"utm_source" | "utm_medium" | "utm_campaign" | "utm_term" | "utm_content" | "referrer" | "landing", string>>;
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey(),
+  kind: text("kind").default("pricing").notNull(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  clientType: text("client_type"),
+  brokerage: text("brokerage"),
+  visit: jsonb("visit").$type<LeadVisit>(),
+  env: text("env"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [
+  index("leads_email_idx").on(t.email),
+  index("leads_created_idx").on(t.createdAt),
 ]);
 
 export const paymentEvents = pgTable("payment_events", {
@@ -933,6 +1004,16 @@ export const rateLimits = pgTable("rate_limits", {
   windowStart: timestamp("window_start").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (t) => [index("rate_limits_window_idx").on(t.windowStart)]);
+
+// Nov 24 2026: one row per visitor per listing per day, so property page
+// views count once a day (src/lib/property-page.ts). The key is
+// "<listing id>:<day>:<keyed hash>", never the address or the user agent;
+// pruned after two days.
+export const propertyViewDays = pgTable("property_view_days", {
+  key: text("key").primaryKey(),
+  day: date("day").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [index("property_view_days_day_idx").on(t.day)]);
 
 export const clientsRelations = relations(clients, ({ many }) => ({ listings: many(listings) }));
 export const listingsRelations = relations(listings, ({ one, many }) => ({
