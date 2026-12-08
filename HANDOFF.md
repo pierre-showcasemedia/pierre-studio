@@ -430,8 +430,7 @@ and Resend in one click each.
 
 One line per request or promise, from every build@ thread with Pierre (Nov 13
 to Nov 23) and the build. Missing blocks the "you're ready" email. Last re-run
-Dec 6 (night): no new email, call or promise; Pierre silent since Nov 25.
-The merges stay ready (rehearsed Nov 29).
+Dec 8: the merges went to main and Pierre was nudged; waiting for his reply.
 
 | # | Request or promise | Status |
 |---|---|---|
@@ -477,12 +476,12 @@ The merges stay ready (rehearsed Nov 29).
 | 40 | His Matterport and Zillow 3D tours (embed codes, Nov 25) on the site | Built and verified on website `tours-embeds` (a93e337, on GitHub; Portfolio and the 3D tours page, lazy 16:9 frames, 17 checks; no CSP on the site). **Missing:** the tours themselves were not seen loading (the build machine can't reach either host), so check them on the preview; then Hammad OKs merging with row 32 |
 | 41 | Newer walkthrough videos and floor plan examples (Nov 25) | **Missing:** from Pierre (he is pulling them) |
 | 42 | The site looks finished and nothing glitches (Hammad, Nov 26) | Built and verified on website `site-polish` (5fcda85): the hero opens dark and fades in on his film, each loop continues after the logo is drawn, the logo is no longer cropped on phones; clean service photos instead of the "360 Virtual Tours" stamp and camera overlay; branded 404; menu and footer fixes; 16 checks. **Missing:** a look on the preview after the merge (this machine can't reach Vercel, YouTube, Matterport or Zillow) |
-| 43 | Merging the branches | Rehearsed again Nov 29: website `main` fast-forwards to `site-polish` (a69dbfe, which holds `new-scope`, `tours-embeds` and `assets-stubs`), and every site check and a 16-page desktop and phone test pass; studio `main` + `new-scope` merges with no conflicts, builds, passes 37 of 38 checks (the one failure is this machine's old unzip tool) and 836 role checks. **Missing:** Hammad OKs the merge |
+| 43 | Merging the branches | Done Dec 8 (master chat, at Hammad's request): website `main` fast-forwarded to `site-polish` (a69dbfe), studio `main` merged `new-scope` (32af5ad). **Missing:** run `/api/portal/migrate` once the studio deploy is Ready (on the next call) |
 | 44 | Prices on `/pricing` stay behind the name and email form | Hidden on screen until the form is filled, but the prices are in the page's data (the booking form loads the same table), so it is a lead form, not a lock. **Missing:** Hammad decides whether that is fine or the prices must truly stay hidden |
 | 45 | Nothing from another client in Pierre's repos (Nov 27) | Built and verified, on GitHub since Nov 27 (studio `main` 90787c1, `new-scope` d4492d2, website `site-polish` a69dbfe): other studios' names, a sister site's folder, template addresses (real streets elsewhere) and place names replaced with clearly fictional ones; NDA fixtures read "Hideaway Example Lane" |
 | 46 | The template's updated role test (Nov 27) | Built and verified on studio `new-scope`: 836 HTTP checks on a fresh demo server (Pierre's Leads page and plat map route added; the template's photographer roster actions left out, his studio has none). `main` keeps the 528-check version until `new-scope` merges |
 | 47 | The template's hashed name check (Nov 27) | **Missing:** one of Pierre's contract photographers shares a first name with a former template client, and the hashed check has no exception. Hammad chooses: a local exception in Pierre's copy, or naming staff by role in this file and the runbook. Pierre's current check (31/31) stays until then |
-| 48 | Nudge to Pierre (text in "Nudge for Pierre", Nov 27) | **Missing:** Hammad sends it or not; nothing from Pierre since his Nov 25 04:52 email (checked Dec 6, eleven days) |
+| 48 | Nudge to Pierre (Dec 8) | Sent Dec 8, twice by mistake: a reply in his onboarding thread (build@, 1a254ea8d150581b) and two minutes later a new email from the master chat (1a254ec46a46860a). **Missing:** Pierre's reply |
 
 ## Open items
 
