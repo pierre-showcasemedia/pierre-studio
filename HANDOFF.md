@@ -430,7 +430,7 @@ and Resend in one click each.
 
 One line per request or promise, from every build@ thread with Pierre (Nov 13
 to Nov 23) and the build. Missing blocks the "you're ready" email. Last re-run
-Dec 8 (night): the merges went to main and Pierre was nudged; no reply yet.
+Dec 9 (night): no reply to the Dec 8 nudges. Open risk: the migrate route (row 43).
 
 | # | Request or promise | Status |
 |---|---|---|
@@ -476,7 +476,7 @@ Dec 8 (night): the merges went to main and Pierre was nudged; no reply yet.
 | 40 | His Matterport and Zillow 3D tours (embed codes, Nov 25) on the site | Built and verified on website `tours-embeds` (a93e337, on GitHub; Portfolio and the 3D tours page, lazy 16:9 frames, 17 checks; no CSP on the site). **Missing:** the tours themselves were not seen loading (the build machine can't reach either host), so check them on the preview; then Hammad OKs merging with row 32 |
 | 41 | Newer walkthrough videos and floor plan examples (Nov 25) | **Missing:** from Pierre (he is pulling them) |
 | 42 | The site looks finished and nothing glitches (Hammad, Nov 26) | Built and verified on website `site-polish` (5fcda85): the hero opens dark and fades in on his film, each loop continues after the logo is drawn, the logo is no longer cropped on phones; clean service photos instead of the "360 Virtual Tours" stamp and camera overlay; branded 404; menu and footer fixes; 16 checks. **Missing:** a look on the preview after the merge (this machine can't reach Vercel, YouTube, Matterport or Zillow) |
-| 43 | Merging the branches | Done Dec 8 (master chat, at Hammad's request): website `main` fast-forwarded to `site-polish` (a69dbfe), studio `main` merged `new-scope` (32af5ad). **Missing:** run `/api/portal/migrate` once the studio deploy is Ready (on the next call) |
+| 43 | Merging the branches | Done Dec 8 (master chat, at Hammad's request): website `main` fast-forwarded to `site-polish` (a69dbfe), studio `main` merged `new-scope` (32af5ad). **Missing (urgent if the database is connected):** studio `main` reads the new columns on client sign-in, listings and bookings, so if `DATABASE_URL` is set in Vercel those pages error until `/api/portal/migrate` runs; see "Ready for the next call" |
 | 44 | Prices on `/pricing` stay behind the name and email form | Hidden on screen until the form is filled, but the prices are in the page's data (the booking form loads the same table), so it is a lead form, not a lock. **Missing:** Hammad decides whether that is fine or the prices must truly stay hidden |
 | 45 | Nothing from another client in Pierre's repos (Nov 27) | Built and verified, on GitHub since Nov 27 (studio `main` 90787c1, `new-scope` d4492d2, website `site-polish` a69dbfe): other studios' names, a sister site's folder, template addresses (real streets elsewhere) and place names replaced with clearly fictional ones; NDA fixtures read "Hideaway Example Lane" |
 | 46 | The template's updated role test (Nov 27) | Built and verified on studio `new-scope`: 836 HTTP checks on a fresh demo server (Pierre's Leads page and plat map route added; the template's photographer roster actions left out, his studio has none). `main` keeps the 528-check version until `new-scope` merges |
