@@ -483,6 +483,48 @@ Dec 8 (night): the merges went to main and Pierre was nudged; no reply yet.
 | 47 | The template's hashed name check (Nov 27) | **Missing:** one of Pierre's contract photographers shares a first name with a former template client, and the hashed check has no exception. Hammad chooses: a local exception in Pierre's copy, or naming staff by role in this file and the runbook. Pierre's current check (31/31) stays until then |
 | 48 | Nudge to Pierre (Dec 8) | Sent Dec 8, twice by mistake: a reply in his onboarding thread (build@, 1a254ea8d150581b) and two minutes later a new email from the master chat (1a254ec46a46860a). **Missing:** Pierre's reply |
 
+## Ready for the next call (Dec 9)
+
+### 1. The migrate route after the Dec 8 merge (2 min)
+
+Run section 5's command once the studio's new deploy shows Ready in Vercel
+(the token is the studio's own `MIGRATE_TOKEN` in Vercel; never paste it in
+chat or email). It only adds, nothing is dropped or rewritten:
+
+- Two new tables: `leads` (pricing page sign-ups) and `property_view_days`
+  (property page views).
+- New columns on `bookings` (beds, baths, seller email, travel miles, the two
+  form checkboxes, a pricing note), `clients` (discount, headshot and logo),
+  `listings` (page views, view sources, last viewed, Drive folder), `media`,
+  `shoot_files` and `shoots` (the Google Drive copies).
+
+Every switch that uses them is still off, so nothing visible changes. Then
+run the health check in section 5.
+
+**Do this as soon as possible, not only on the call.** The merged code reads
+these columns on ordinary pages (client sign-in in the portal, listings,
+bookings). If the studio's database is already connected in Vercel
+(`DATABASE_URL` set), those pages error until the route runs. If it is not
+connected yet, the studio is in demo mode and nothing is broken; run the
+route right after connecting it, as section 5 already says.
+
+### 2. The preview check (10 min, phone and computer)
+
+The build machine can't open Vercel, YouTube, Matterport or Zillow, so these
+need a person:
+
+- Home: opens dark and fades in on his film from the logo's first frame; the
+  loop carries on after the logo; on a phone the whole film shows, logo uncut.
+- Portfolio, bottom: the Matterport and Zillow tours load and can be moved
+  through; the Films tiles show their YouTube pictures.
+- /services/tours: "Try a tour" shows both tours; no big gap under them.
+- /services/video and /services/tours: clean photos (no "360" stamp, no REC
+  overlay).
+- /pricing: the form opens the price list; the test-mode note shows until
+  the site goes live.
+- /book: walk one booking to the last step (test mode sends nothing).
+- A made-up address such as /nope: the branded "Page not found" page.
+
 ## Open items
 
 - Payments through Wave: an open question for the REM Academy team.
