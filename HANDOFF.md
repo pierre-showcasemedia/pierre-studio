@@ -430,7 +430,7 @@ and Resend in one click each.
 
 One line per request or promise, from every build@ thread with Pierre (Nov 13
 to Nov 23) and the build. Missing blocks the "you're ready" email. Last re-run
-Dec 9 (night): no reply to the Dec 8 nudges. Open risk: the migrate route (row 43).
+Dec 10 (night): Pierre replied (busy; review, Maps key, onboarding answers, videos and floor plans coming). Open risk: the migrate route (row 43).
 
 | # | Request or promise | Status |
 |---|---|---|
@@ -465,7 +465,7 @@ Dec 9 (night): no reply to the Dec 8 nudges. Open risk: the migrate route (row 4
 | 29 | Pierre can edit the site's content himself | Agreed (Hammad, Nov 21): bring the questions to the call; show him `src/config/site.ts`, `src/data/projects.json` and the README's plain-English commands |
 | 30 | Review call changes (Nov 23): floor plan add-on, booking form, landing, About, Portfolio, copy | Built and verified (website `d7de14a`, studio `4fbb16b`; prices `scm-v3`; booking form walked through in a browser) |
 | 31 | Pierre's content for the review: floor plan examples, tour links, new videos, staging examples, wording for the four boxes and pages | **Missing:** from Pierre |
-| 35 | Brokerage logos ("Trusted by") and a business portraits section | Built as stubs on website `assets-stubs` (Nov 26): empty lists in `site.ts`, so nothing shows until files land; tested with sample files. **Missing:** Hammad puts the Dropbox files in Drive (none there Nov 26), then we add them |
+| 35 | Brokerage logos ("Trusted by") and a business portraits section | Built as stubs on website `main` (assets-stubs, merged Dec 8): empty lists in `site.ts`, nothing shows until files land. Pierre sent both as Dropbox folder links on Nov 23, which can't be downloaded from the build machine; he asked Dec 10 whether we got them and Hammad replied "Not yet". **Missing:** Hammad sends the drafted correction asking for the files as attachments or a Google Drive folder (build@ draft, Dec 10), then [us] add them |
 | 36 | New business portrait on Home and About (Nov 22) | Built and verified (website `99d090e`, `pierre-2026.jpg`) |
 | 37 | Pierre can open the preview | Hammad has the preview address and says Pierre has access in his own Vercel (Nov 26). The Nov 25 10:06 UTC email went with the note to Hammad still at the top and no link; nothing new from Pierre since his Nov 25 04:52 email. **Missing:** Hammad confirms Pierre is on the right preview |
 | 32 | Pricing page behind a name and email form; a page per service; Google Maps autofill and distance; plat map upload | Built and verified on `new-scope` in both repos (Hammad's go-ahead Nov 24), not on `main`. On GitHub since Nov 25 (website `new-scope` df5db85, Hammad's push). **Missing:** Hammad OKs merging to `main` in both repos, and a Google Maps key in Pierre's account (address suggestions stay off without it) |
@@ -481,7 +481,7 @@ Dec 9 (night): no reply to the Dec 8 nudges. Open risk: the migrate route (row 4
 | 45 | Nothing from another client in Pierre's repos (Nov 27) | Built and verified, on GitHub since Nov 27 (studio `main` 90787c1, `new-scope` d4492d2, website `site-polish` a69dbfe): other studios' names, a sister site's folder, template addresses (real streets elsewhere) and place names replaced with clearly fictional ones; NDA fixtures read "Hideaway Example Lane" |
 | 46 | The template's updated role test (Nov 27) | Built and verified on studio `new-scope`: 836 HTTP checks on a fresh demo server (Pierre's Leads page and plat map route added; the template's photographer roster actions left out, his studio has none). `main` keeps the 528-check version until `new-scope` merges |
 | 47 | The template's hashed name check (Nov 27) | **Missing:** one of Pierre's contract photographers shares a first name with a former template client, and the hashed check has no exception. Hammad chooses: a local exception in Pierre's copy, or naming staff by role in this file and the runbook. Pierre's current check (31/31) stays until then |
-| 48 | Nudge to Pierre (Dec 8) | Sent Dec 8, twice by mistake: a reply in his onboarding thread (build@, 1a254ea8d150581b) and two minutes later a new email from the master chat (1a254ec46a46860a). **Missing:** Pierre's reply |
+| 48 | Nudge to Pierre (Dec 8) | Done: Pierre replied Dec 10 that his week got busy and he will review the site, get the Maps key, resend the onboarding answers and send the videos and floor plans; Hammad answered "send whenever" |
 
 ## Ready for the next call (Dec 9)
 
